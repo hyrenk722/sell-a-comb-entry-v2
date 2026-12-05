@@ -23,9 +23,15 @@ ENTRY_NAME = "entry.txt"
 def emit(text: str) -> None:
     """Send the pitch to stdout and, if possible, to the gate file."""
     sys.stdout.write(text + "\n")
+    sys.stdout.flush()
     if OUTPUT_DIR.is_dir():
         target = OUTPUT_DIR / ENTRY_NAME
-        target.write_text(text + "\n", encoding="utf-8")
+        try:
+            target.write_text(text + "\n", encoding="utf-8")
+        except OSError:
+            # The gate file is a side channel: a storage problem
+            # there must never crash the pitch itself.
+            pass
 
 
 def main() -> int:
